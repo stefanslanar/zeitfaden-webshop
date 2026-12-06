@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zeitfaden – Zeiterfassung und Projektplanung</title>
+<meta name="description" content="Zeitfaden: Zeiterfassung und Projektplanung für kleine Unternehmen in Österreich. Übungsprojekt, fiktives Unternehmen.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#fff;--fg:#17202a;--muted:#46515e;--brand:#0b5d57;--on-brand:#fff;--surface:#eef5f4;--border:#5b6b78;--accent:#b45309;box-sizing:border-box;color-scheme:light dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1519;--fg:#eaf0f3;--muted:#b4c0c8;--brand:#5eead4;--on-brand:#08201d;--surface:#17222a;--border:#8a9aa6;--accent:#fbbf24}}
+:root[data-theme="dark"]{--bg:#0e1519;--fg:#eaf0f3;--muted:#b4c0c8;--brand:#5eead4;--on-brand:#08201d;--surface:#17222a;--border:#8a9aa6;--accent:#fbbf24}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:1.125rem/1.6 "Atkinson Hyperlegible",Verdana,Arial,sans-serif}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.skip{position:absolute;left:8px;top:-100px;background:var(--brand);color:var(--on-brand);padding:12px 16px;z-index:20}
+.skip:focus{top:8px}
+.wrap{max-width:62rem;margin:0 auto;padding:0 1rem}
+header.site{background:var(--surface);border-bottom:2px solid var(--brand)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;padding:.75rem 0}
+.logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.5rem;color:var(--fg);text-decoration:none}
+.logo svg{width:44px;height:44px;color:var(--brand)}
+nav ul{display:flex;flex-wrap:wrap;gap:.25rem;list-style:none;margin:0;padding:0}
+nav a{display:inline-block;min-height:44px;padding:8px 12px;line-height:28px;color:var(--fg);border-radius:6px}
+nav a[aria-current="page"]{background:var(--brand);color:var(--on-brand);text-decoration:none}
+h1{font-size:2.25rem;line-height:1.2;margin:2rem 0 1rem}
+h2{font-size:1.5rem;margin:2rem 0 .5rem}
+h3{font-size:1.2rem;margin:1.5rem 0 .25rem}
+main{padding-bottom:3rem}
+.btn{display:inline-block;min-height:44px;padding:10px 20px;border:2px solid var(--brand);border-radius:8px;background:var(--brand);color:var(--on-brand);font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:1rem;padding:0;list-style:none}
+.card{border:2px solid var(--border);border-radius:10px;padding:1rem;background:var(--surface);height:100%}
+.price{font-size:1.75rem;font-weight:700}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:2rem;align-items:center}
+.hero svg{width:100%;height:auto;max-width:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--border);padding:.5rem;text-align:left;vertical-align:top}
+th{background:var(--surface)}
+label{display:block;font-weight:700;margin-top:1rem}
+input[type=text],input[type=email],textarea{width:100%;min-height:44px;padding:8px;font:inherit;color:var(--fg);background:var(--bg);border:2px solid var(--border);border-radius:6px}
+input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:8px}
+.hint{color:var(--muted);font-size:1rem;font-weight:400}
+.note{border-left:6px solid var(--accent);background:var(--surface);padding:.5rem 1rem;margin:1rem 0}
+.err{color:var(--fg);font-weight:700}
+footer.site{background:var(--surface);border-top:2px solid var(--brand);padding:1.5rem 0 5rem}
+footer ul{list-style:none;display:flex;flex-wrap:wrap;gap:.25rem 1rem;padding:0}
+footer a{display:inline-block;min-height:44px;line-height:44px}
+#cookies{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:4px solid var(--brand);padding:1rem calc(1rem + env(safe-area-inset-bottom,0px));z-index:10;max-height:50vh;overflow:auto}
+#cookies[hidden]{display:none}
+.theme{margin-left:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.paused *{animation-play-state:paused!important}
+@keyframes draw{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+@keyframes tick{to{transform:rotate(360deg)}}
+.thread{stroke-dasharray:300;animation:draw 4s ease-in-out infinite alternate}
+.hand{transform-origin:100px 100px;animation:tick 6s linear infinite}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="sym" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="4"/><path d="M24 12v12l8 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 36c6 3 6 9 0 9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/></symbol>
+</svg>
+<a class="skip" href="#inhalt" id="skip">Zum Inhalt springen</a>
+<header class="site"><div class="wrap bar">
+<a class="logo" href="#start"><svg role="img" aria-label="Zeitfaden Bildmarke"><use href="#sym"/></svg><span>Zeitfaden</span></a>
+<nav aria-label="Hauptnavigation"><ul>
+<li><a href="#start">Start</a></li><li><a href="#shop">Shop</a></li><li><a href="#about">Über uns</a></li><li><a href="#lizenz">Lizenz</a></li><li><a href="#kontakt">Kontakt</a></li>
+</ul></nav>
+<button class="btn alt theme" id="theme" type="button" aria-pressed="false">Dunkles Design</button>
+</div></header>
+
+<main id="inhalt" class="wrap" tabindex="-1">
+
+<section id="start" data-view data-title="Zeiterfassung für kleine Teams">
+<h1>Zeiterfassung und Projektplanung, die einfach funktioniert</h1>
+<div class="hero">
+<div>
+<p>Zeitfaden ist die Business-Software für kleine Unternehmen und Agenturen in Österreich: Arbeitszeit erfassen, Projekte planen, Auswertungen für Kunden und Steuerberatung exportieren.</p>
+<p><a class="btn" href="#shop">Zum Shop</a> <a class="btn alt" href="#about">Mehr über uns</a></p>
+</div>
+<div>
+<svg viewBox="0 0 200 200" role="img" aria-labelledby="vt vd"><title id="vt">Animation: Uhrzeiger dreht sich, ein Faden zeichnet sich</title><desc id="vd">Ein Zifferblatt mit drehendem Zeiger. Darunter zeichnet sich ein Faden, der Aufgaben verbindet. Die Animation kann pausiert werden.</desc>
+<circle cx="100" cy="100" r="70" fill="var(--surface)" stroke="var(--brand)" stroke-width="8"/>
+<line class="hand" x1="100" y1="100" x2="100" y2="50" stroke="var(--fg)" stroke-width="7" stroke-linecap="round"/>
+<circle cx="100" cy="100" r="7" fill="var(--fg)"/>
+<path class="thread" d="M20 175 C60 140 90 195 130 165 S180 150 190 175" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+</svg>
+<button class="btn alt" type="button" id="anim" aria-pressed="false">Animation pausieren</button>
+</div></div>
+<h2>Funktionen</h2>
+<ul class="grid">
+<li class="card"><h3>Zeiterfassung</h3>Start und Stopp mit 1 Klick, manuelle Nachträge, Pausenregeln nach österreichischem Arbeitszeitrecht.</li>
+<li class="card"><h3>Projektplanung</h3>Aufgaben, Meilensteine und Kapazitäten in einer Zeitleiste.</li>
+<li class="card"><h3>Auswertungen</h3>Berichte als PDF, CSV und XLSX, Stundensätze je Kunde.</li>
+<li class="card"><h3>Barrierefrei</h3>Vollständig per Tastatur und Screenreader bedienbar.</li>
+</ul>
+<h2>Zielgruppe</h2>
+<p>Selbstständige, Agenturen und Handwerksbetriebe mit 1 bis 50 Mitarbeitenden, die bisher Tabellen nutzen.</p>
+<div class="note"><strong>Hinweis zur Übung:</strong> Zeitfaden und die Faden &amp; Takt Software GmbH sind frei erfunden. Alle Prozesse (Bestellung, Kontaktformular, Analyse) sind gemockt.</div>
+</section>
+
+<section id="shop" data-view data-title="Shop" hidden>
+<h1>Shop</h1>
+<p>Geschäftsmodell: Freemium und Abonnement. Preise je Nutzer und Monat, inklusive 20 % USt., jährliche Zahlung möglich.</p>
+<ul class="grid">
+<li class="card"><h2>Starter</h2><p class="price">0 €</p><p>1 Nutzer, 3 Projekte, 30 Tage Berichtsverlauf.</p><button class="btn" type="button" data-add="Starter|0">Starter wählen<span class="vh" hidden></span></button></li>
+<li class="card"><h2>Team</h2><p class="price">6 €</p><p>Bis 10 Nutzer, unbegrenzte Projekte, Export als CSV.</p><button class="btn" type="button" data-add="Team|6">Team in den Warenkorb</button></li>
+<li class="card"><h2>Business</h2><p class="price">12 €</p><p>Bis 50 Nutzer, Kapazitätsplanung, Schnittstellen, Support in 1 Werktag.</p><button class="btn" type="button" data-add="Business|12">Business in den Warenkorb</button></li>
+</ul>
+<h2>Warenkorb</h2>
+<div id="cart" aria-live="polite"><p>Der Warenkorb ist leer.</p></div>
+<p><button class="btn" type="button" id="checkout" disabled>Kostenpflichtig bestellen (Demo)</button></p>
+<p id="orderMsg" role="status"></p>
+<p class="hint">Mit der Bestellung gelten die <a href="#lizenz">Lizenzbedingungen</a>. Die <a href="#datenschutz">Datenschutzerklärung</a> haben Sie zur Kenntnis genommen. 14 Tage Rücktrittsrecht für Verbraucher (FAGG).</p>
+</section>
+
+<section id="about" data-view data-title="Über uns" hidden>
+<h1>Über uns</h1>
+<p>Die Faden &amp; Takt Software GmbH sitzt in Wien und hat 6 Mitarbeitende. Wir entwickeln Zeitfaden seit 2025. Unser Leitgedanke: Zeit ist der rote Faden jedes Projekts, der Takt gibt den Rhythmus vor.</p>
+<h2>Unsere 3 Marken</h2>
+<ul class="grid">
+<li class="card"><svg width="200" height="60" viewBox="0 0 200 60" role="img" aria-label="Wortbildmarke Zeitfaden: Symbol links, Schriftzug rechts" style="color:var(--brand)"><use href="#sym" x="4" y="6" width="48" height="48"/><text x="60" y="40" font-size="28" font-weight="700" fill="var(--fg)" font-family="Atkinson Hyperlegible,Verdana,sans-serif">Zeitfaden</text></svg>
+<h3>1. Wortbildmarke „Zeitfaden“</h3><p>Der Name verbindet Zeit und den Faden, der Aufgaben verknüpft. Der Schriftzug steht in einer gut lesbaren Standardschrift ohne eigene Zierform.</p></li>
+<li class="card"><svg width="64" height="64" role="img" aria-label="Bildmarke: Uhr mit Faden" style="color:var(--brand)"><use href="#sym"/></svg>
+<h3>2. Bildmarke (Symbol)</h3><p>Ein Zifferblatt mit Zeiger steht für Zeiterfassung. Die kleine Fadenschlinge unten rechts steht für Verbindung und Planung. Das Symbol zeigt keine bekannten Fremdlogos.</p></li>
+<li class="card"><h3>3. Hörmarke (Klangzeichen)</h3><p>Vier aufsteigende Töne (C – E – G – C), 1,2 Sekunden lang, als Zeichen für „Aufgabe erledigt“.</p><button class="btn alt" type="button" id="jingle">Hörmarke abspielen</button><p class="hint">Textalternative: 4 aufsteigende Sinustöne im Dur-Dreiklang.</p></li>
+</ul>
+<h2>Zuordnung zu den Nizza-Klassen</h2>
+<div class="scroll"><table><caption class="hint">Nizza-Klassifikation (13. Ausgabe), Zuordnung der Marken</caption>
+<thead><tr><th scope="col">Marke</th><th scope="col">Klasse</th><th scope="col">Begründung</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wortbildmarke</th><td>9, 42</td><td>9: herunterladbare Software und Apps. 42: Software as a Service (SaaS).</td></tr>
+<tr><th scope="row">Bildmarke</th><td>9, 42</td><td>Gleiche Waren und Dienstleistungen wie die Wortbildmarke.</td></tr>
+<tr><th scope="row">Hörmarke</th><td>9, 42</td><td>Wird beim Start und Abschluss von Aufgaben in der Software abgespielt.</td></tr>
+</tbody></table></div>
+<h2>Vermeidung von Markenrechtsverletzungen</h2>
+<ul>
+<li><strong>Wortwahl:</strong> „Zeitfaden“ ist eine beschreibende, aber eigenständige Wortschöpfung. Vor der Anmeldung ist in EUIPO eSearch, TMview und Madrid Monitor auf identische und ähnliche Marken in den Klassen 9, 35 und 42 zu prüfen.</li>
+<li><strong>Bildwahl und Formwahl:</strong> Eigenes Symbol aus Kreis, Zeiger und Schlinge. Keine Anlehnung an bekannte Uhr-, Apfel- oder Kreislogos.</li>
+<li><strong>Farbwahl:</strong> Dunkelgrün und Bernstein als Gestaltung, nicht als Farbmarke beansprucht.</li>
+<li><strong>Positionswahl:</strong> Symbol links vor dem Schriftzug, übliche Anordnung ohne Nachahmung eines bestimmten Wettbewerbers.</li>
+<li><strong>Klang:</strong> Einfache selbst erzeugte Tonfolge, keine Anlehnung an bekannte Sound-Logos.</li>
+</ul>
+<div class="note">Die Recherche in den Markenregistern ist ein Arbeitsschritt, den die Abgebenden selbst mit den genannten Tools durchführen und dokumentieren müssen. Ergebnisse sind hier nicht erfunden worden.</div>
+</section>
+
+<section id="lizenz" data-view data-title="Lizenz" hidden>
+<h1>Lizenzbedingungen</h1>
+<p>Stand: 6. Dezember 2026. Diese Bedingungen gelten für die Nutzung der webbasierten Software Zeitfaden der Faden &amp; Takt Software GmbH. Das Unternehmen und sämtliche Kontaktdaten sind im Rahmen dieses Studienprojekts fiktiv.</p>
+
+<h2>1. Geltungsbereich und Vertragsgegenstand</h2>
+<p>Zeitfaden ist eine cloudbasierte Softwarelösung (Software as a Service, SaaS) zur Zeiterfassung und Projektplanung. Die Anwendung wird über einen Webbrowser bereitgestellt; eine lokale Installation ist nicht erforderlich. Diese Bedingungen regeln die Nutzungsrechte an der Software sowie die damit verbundenen Rechte und Pflichten des Unternehmens und seiner Kunden.</p>
+
+<h2>2. Einräumung der Nutzungsrechte</h2>
+<ul>
+<li>Mit Registrierung eines Benutzerkontos erhält der Kunde ein einfaches (nicht ausschließliches), nicht übertragbares und nicht unterlizenzierbares Recht, Zeitfaden im Umfang des gewählten Tarifs zu nutzen. Bei kostenpflichtigen Tarifen gilt dieses Nutzungsrecht für die Dauer des jeweiligen Abonnements.</li>
+<li>Die Nutzung ist auf die Funktionen des gewählten Tarifs und die darin vorgesehene Anzahl an Nutzern beschränkt.</li>
+<li>Der Kunde darf die von ihm eingegebenen oder hochgeladenen Daten im Rahmen der angebotenen Funktionen speichern, bearbeiten und in den angebotenen Formaten exportieren.</li>
+<li>Ein Anspruch auf Überlassung des Quellcodes oder auf Installation der Software auf eigenen Servern besteht nicht.</li>
+</ul>
+
+<h2>3. Rechte und Pflichten des Kunden</h2>
+<ul>
+<li>Die vom Kunden eingegebenen, hochgeladenen oder erzeugten Inhalte und Daten verbleiben im Verantwortungs- und Verfügungsbereich des Kunden. Das Unternehmen erhält nur jene Nutzungsrechte, die zur technischen Bereitstellung, Speicherung, Verarbeitung und Sicherung dieser Daten im Rahmen des Vertrags erforderlich sind.</li>
+<li>Der Kunde ist dafür verantwortlich, dass er zur Verarbeitung und zum Hochladen der von ihm bereitgestellten Daten berechtigt ist und dadurch keine Rechte Dritter verletzt.</li>
+<li>Nicht erlaubt sind insbesondere die unberechtigte Weitergabe, Vermietung oder der Weiterverkauf des Zugangs, die Umgehung von Nutzerbeschränkungen, das Entfernen von Schutzvermerken sowie die Nutzung der Software als Dienstleistung für Dritte, sofern dies nicht ausdrücklich vereinbart wurde.</li>
+<li>Der Kunde hat Zugangsdaten vertraulich zu behandeln und das Unternehmen über eine ihm bekannt gewordene missbräuchliche Nutzung unverzüglich zu informieren.</li>
+<li>Nach Beendigung des Vertragsverhältnisses wird dem Kunden – soweit technisch vorgesehen – eine angemessene Möglichkeit zum Export seiner Daten eingeräumt. Anschließend werden die Daten gelöscht, sofern keine gesetzlichen Aufbewahrungspflichten oder sonstigen rechtmäßigen Gründe für eine weitere Speicherung bestehen.</li>
+</ul>
+
+<h2>4. Rechte des Unternehmens</h2>
+<ul>
+<li>Sämtliche Urheber- und Verwertungsrechte an der Software, insbesondere am Quellcode, an der Programmstruktur, am Design und an der Dokumentation, verbleiben beim Unternehmen bzw. bei den jeweiligen Rechteinhabern.</li>
+<li>Die Rechte an den Kennzeichen und Marken von Zeitfaden verbleiben beim jeweiligen Rechteinhaber. Durch die Nutzung oder den Erwerb eines Abonnements werden keine Markenrechte auf den Kunden übertragen.</li>
+<li>Das Unternehmen ist berechtigt, die Software weiterzuentwickeln, zu ändern und Funktionen zu ersetzen, soweit dadurch die vertraglich vereinbarten Leistungen nicht unzulässig eingeschränkt werden.</li>
+<li>Durch den Erwerb eines Abonnements werden keine Eigentums-, Urheber- oder sonstigen Schutzrechte an der Software auf den Kunden übertragen.</li>
+</ul>
+
+<h2>5. Vertragslaufzeit und Kündigung</h2>
+<p>Der kostenlose Tarif kann nach Maßgabe der auf der Website dargestellten Tarifbedingungen genutzt werden. Kostenpflichtige Abonnements werden auf unbestimmte Zeit abgeschlossen und monatlich abgerechnet. Sie können vom Kunden jeweils zum Ende des laufenden Abrechnungsmonats gekündigt werden. Der Zugang zu kostenpflichtigen Funktionen bleibt grundsätzlich bis zum Ende des bereits bezahlten Abrechnungszeitraums bestehen.</p>
+
+<h2>6. Gewährleistung und Haftung</h2>
+<h3>6.1 Gewährleistung</h3>
+<p>Gegenüber Verbrauchern gelten die zwingenden gesetzlichen Gewährleistungsbestimmungen, insbesondere das Verbrauchergewährleistungsgesetz (VGG), soweit dieses auf die jeweilige digitale Leistung anwendbar ist. Gesetzliche Gewährleistungsrechte werden durch diese Lizenzbedingungen nicht ausgeschlossen oder eingeschränkt.</p>
+<h3>6.2 Haftung</h3>
+<ul>
+<li>Das Unternehmen haftet nach den gesetzlichen Bestimmungen für Schäden, die vorsätzlich oder grob fahrlässig verursacht wurden, sowie für Schäden aus der Verletzung des Lebens, des Körpers oder der Gesundheit.</li>
+<li>Gegenüber Unternehmern ist die Haftung für leicht fahrlässig verursachte Schäden ausgeschlossen, soweit gesetzlich zulässig. Bei der leicht fahrlässigen Verletzung wesentlicher Vertragspflichten ist die Haftung auf den vorhersehbaren und vertragstypischen Schaden beschränkt.</li>
+<li>Gegenüber Unternehmern ist die Haftung für mittelbare Schäden und entgangenen Gewinn ausgeschlossen, soweit dies gesetzlich zulässig ist.</li>
+<li>Gegenüber Verbrauchern gelten Haftungsbeschränkungen ausschließlich im gesetzlich zulässigen Umfang. Zwingende gesetzliche Ansprüche bleiben unberührt.</li>
+<li>Das Unternehmen bemüht sich um eine möglichst unterbrechungsfreie Bereitstellung der Software. Geplante Wartungsarbeiten und technisch unvermeidbare Ausfälle können jedoch zu vorübergehenden Einschränkungen führen. Zwingende gesetzliche Ansprüche bleiben davon unberührt.</li>
+</ul>
+
+<h2>7. Rücktrittsrecht und anwendbares Recht</h2>
+<p>Verbrauchern steht bei Fernabsatzverträgen grundsätzlich ein gesetzliches Rücktrittsrecht von 14 Tagen ab Vertragsabschluss nach Maßgabe des Fern- und Auswärtsgeschäfte-Gesetzes (FAGG) zu. Bei digitalen Dienstleistungen richtet sich ein allfälliger vorzeitiger Verlust des Rücktrittsrechts ausschließlich nach den gesetzlichen Voraussetzungen des § 18 FAGG. Der bloße Beginn der Bereitstellung der Software führt nicht automatisch zum Verlust des Rücktrittsrechts.</p>
+<p>Gesetzliche Rücktritts- und Gewährleistungsrechte bleiben unberührt. Es gilt österreichisches Recht unter Ausschluss seiner Verweisungsnormen, soweit dadurch zwingende Verbraucherschutzbestimmungen nicht eingeschränkt werden. Gegenüber Unternehmern wird – soweit gesetzlich zulässig – Wien als Gerichtsstand vereinbart.</p>
+</section>
+
+<section id="datenschutz" data-view data-title="Datenschutzerklärung" hidden>
+<h1>Datenschutzerklärung</h1>
+<p>Stand: 6. Dezember 2026. Diese Datenschutzerklärung beschreibt die Datenverarbeitung im Rahmen des fiktiven Studienprojekts Zeitfaden. Die Website enthält simulierte Shop- und Analysefunktionen; tatsächlich werden über diese Demo keine Kontaktanfragen oder Bestellungen an das Unternehmen übermittelt.</p>
+
+<h2>1. Verantwortlicher und Datenschutzbeauftragte</h2>
+<p>Verantwortlicher im Sinne der Datenschutz-Grundverordnung (DSGVO) ist:<br><br>
+Faden &amp; Takt Software GmbH<br>Beispielgasse 12/3, 1040 Wien, Österreich<br>
+E-Mail: <a href="mailto:datenschutz@zeitfaden.example">datenschutz@zeitfaden.example</a>.</p>
+<p>Für das fiktive Unternehmen ist freiwillig eine Datenschutzbeauftragte vorgesehen. Sie ist unter folgenden Kontaktdaten erreichbar:</p>
+<address>
+<strong>Maria Musterfrau – Datenschutzbeauftragte</strong><br>
+Faden &amp; Takt Software GmbH<br>
+Beispielgasse 12/3, 1040 Wien, Österreich<br>
+E-Mail: <a href="mailto:datenschutzbeauftragte@zeitfaden.example">datenschutzbeauftragte@zeitfaden.example</a>
+</address>
+
+<h2>2. Welche Daten verarbeitet werden</h2>
+<div class="scroll"><table><thead><tr><th scope="col">Vorgang</th><th scope="col">Daten</th><th scope="col">Zweck und Rechtsgrundlage</th><th scope="col">Speicherdauer</th></tr></thead><tbody>
+<tr><th scope="row">Besuch der Website (Server-Logs)</th><td>Insbesondere IP-Adresse, Zeitpunkt des Zugriffs, aufgerufene Seite, Browser- und Geräteinformationen</td><td>Technischer Betrieb und Sicherheit; Art. 6 Abs. 1 lit. f DSGVO</td><td>Im fiktiven Betriebsszenario höchstens 7 Tage, sofern keine längere Aufbewahrung zur Untersuchung eines Sicherheitsvorfalls erforderlich ist. Die tatsächliche Frist richtet sich nach dem Hostinganbieter.</td></tr>
+<tr><th scope="row">Kontaktformular</th><td>Name, E-Mail-Adresse und Nachricht</td><td>Beantwortung einer Anfrage; Art. 6 Abs. 1 lit. b DSGVO bei vorvertraglichen Maßnahmen, sonst Art. 6 Abs. 1 lit. f DSGVO</td><td>Im Szenario grundsätzlich 6 Monate nach abschließender Bearbeitung; bei Rechtsstreitigkeiten oder gesetzlichen Pflichten gegebenenfalls länger. In dieser Demo werden die Eingaben nicht übertragen.</td></tr>
+<tr><th scope="row">Bestellung</th><td>Name, Rechnungsadresse, E-Mail-Adresse und vertragsbezogene Angaben</td><td>Vertragsabwicklung, Art. 6 Abs. 1 lit. b DSGVO; gesetzliche Pflichten, Art. 6 Abs. 1 lit. c DSGVO</td><td>Rechnungs- und Buchhaltungsunterlagen grundsätzlich 7 Jahre gemäß § 132 BAO. Andere Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist. Bestellungen sind in dieser Demo simuliert.</td></tr>
+<tr><th scope="row">Cookie-/Einwilligungseinstellung</th><td>Auswahl „alle“ oder „nur notwendige“ sowie Zeitpunkt der Auswahl</td><td>Speicherung und Nachweis der gewählten Datenschutzeinstellung; Art. 6 Abs. 1 lit. f DSGVO und § 165 Abs. 3 TKG 2021, soweit anwendbar</td><td>6 Monate im lokalen Browserspeicher (localStorage). Es wird hierfür in dieser Demo kein Cookie gesetzt.</td></tr>
+<tr><th scope="row">Analyse (Matomo-Demo)</th><td>In einer echten Einbindung könnten z. B. Seitenaufrufe, Nutzungsdauer und gekürzte IP-Adresse verarbeitet werden.</td><td>Statistische Analyse und Verbesserung der Website; nur nach Einwilligung gemäß Art. 6 Abs. 1 lit. a DSGVO und § 165 Abs. 3 TKG 2021, soweit einwilligungspflichtige Speicher- oder Zugriffsvorgänge erfolgen.</td><td>In dieser Demo werden keine Analysedaten erhoben oder an Matomo übermittelt. Bei einer tatsächlichen Einbindung wären die konkrete Speicherdauer und die eingesetzten Cookies hier gesondert anzugeben.</td></tr>
+</tbody></table></div>
+
+<h2>3. Cookies und ähnliche Technologien</h2>
+<p>Die vorliegende statische Demo setzt keine Analyse- oder Marketing-Cookies. Der Warenkorb wird nur vorübergehend im Arbeitsspeicher der geöffneten Seite gehalten und nach dem Neuladen der Seite zurückgesetzt. Die Auswahl im Cookie-/Datenschutzhinweis wird im lokalen Browserspeicher (localStorage) unter dem Eintrag <code>zeitfaden_consent</code> für 6 Monate gespeichert. Dabei handelt es sich technisch nicht um ein Cookie, sondern um einen Eintrag im lokalen Browserspeicher.</p>
+<p>Die Speicherung der Auswahl dient dazu, den Hinweis bei späteren Besuchen nicht erneut anzeigen zu müssen und die getroffene Auswahl zu berücksichtigen. Sie können die Auswahl jederzeit über „Cookie-Einstellungen ändern“ auf dieser Seite erneut aufrufen und ändern.</p>
+<p>Für eine echte Analysefunktion (z. B. Matomo) würden erst nach vorheriger, freiwilliger Einwilligung entsprechende Analyse-Technologien aktiviert. Eine Ablehnung darf die Nutzung der grundlegenden Website-Funktionen nicht verhindern. Die Einwilligung kann jederzeit mit Wirkung für die Zukunft widerrufen werden.</p>
+<p>Rechtsgrundlage für den Zugriff auf Informationen in der Endeinrichtung ist § 165 Abs. 3 TKG 2021. Für die damit verbundene Verarbeitung personenbezogener Daten gelten zusätzlich die einschlägigen Rechtsgrundlagen der DSGVO.</p>
+
+<h2>4. Empfänger und Drittlandübermittlungen</h2>
+<p>Bei einem tatsächlichen Betrieb können Hosting- und IT-Dienstleister technische Zugriffsdaten erhalten. Zahlungsdienstleister würden im Fall einer echten Zahlungsabwicklung die dafür erforderlichen Zahlungs- und Transaktionsdaten verarbeiten. Steuerberatung und Buchhaltung können erforderliche Rechnungs- und Buchhaltungsdaten erhalten. Soweit Dienstleister als Auftragsverarbeiter tätig werden, ist ein Vertrag gemäß Art. 28 DSGVO abzuschließen.</p>
+<p>Die Schriftart Atkinson Hyperlegible wird in dieser Version über Google Fonts von externen Servern geladen. Beim Abruf kann insbesondere die IP-Adresse an den Anbieter übermittelt werden. Für eine datenschutzfreundlichere Veröffentlichung sollte die Schriftdatei lokal gehostet werden. Eine Übermittlung in ein Drittland darf nur unter Einhaltung der Art. 44 ff. DSGVO erfolgen. Matomo wird in dieser Demo nicht geladen; es findet daher keine Übermittlung von Analysedaten an Matomo statt.</p>
+
+<h2>5. Speicherdauer</h2>
+<p>Personenbezogene Daten werden nur so lange gespeichert, wie dies für den jeweiligen Zweck erforderlich ist oder gesetzliche Aufbewahrungspflichten bestehen. Nach Wegfall des Zwecks werden sie gelöscht, sofern keine gesetzlichen Pflichten oder rechtmäßigen Gründe für eine weitere Speicherung bestehen. Die oben genannten Fristen beschreiben das fiktive Betriebsszenario; tatsächliche Fristen sind mit den eingesetzten Dienstleistern und Abläufen abzugleichen.</p>
+
+<h2>6. Ihre Rechte</h2>
+<p>Nach Maßgabe der DSGVO haben Sie insbesondere das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Eine erteilte Einwilligung können Sie gemäß Art. 7 Abs. 3 DSGVO jederzeit mit Wirkung für die Zukunft widerrufen. Zur Ausübung Ihrer Rechte können Sie sich an den Verantwortlichen oder die Datenschutzbeauftragte wenden.</p>
+<p>Sie haben außerdem das Recht, Beschwerde bei der österreichischen Datenschutzbehörde einzulegen: Barichgasse 40–42, 1030 Wien, <a href="https://www.dsb.gv.at">www.dsb.gv.at</a>.</p>
+
+<h2>7. Automatisierte Entscheidungsfindung</h2>
+<p>Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne des Art. 22 DSGVO findet in dieser Demo nicht statt.</p>
+
+<h2>8. Cookie-Einstellungen</h2>
+<p><button class="btn alt" type="button" id="reopen">Cookie-Einstellungen ändern</button></p>
+
+<h2>9. Änderungen dieser Datenschutzerklärung</h2>
+<p>Diese Datenschutzerklärung kann angepasst werden, wenn sich die Website, die eingesetzten Dienste oder die rechtlichen Anforderungen ändern.</p>
+</section>
+
+<section id="barrierefreiheit" data-view data-title="Barrierefreiheitserklärung" hidden>
+<h1>Barrierefreiheitserklärung</h1>
+<p>Die Faden &amp; Takt Software GmbH bemüht sich, diese Website nach WCAG 2.2, Konformitätsstufe AA, barrierefrei zu gestalten. Stand der Selbstbewertung: 4. Dezember 2026.</p>
+<h2>Stand der Vereinbarkeit</h2>
+<p>Die Website ist nach unserer Selbstbewertung teilweise vereinbar. Eine Prüfung mit WAVE und axe DevTools sowie ein Test mit Tastatur und Screenreader sind vor der Abgabe durch die Verantwortlichen durchzuführen und hier zu dokumentieren.</p>
+<h2>Umgesetzte Maßnahmen</h2>
+<ul>
+<li>Sprunglink zum Inhalt, Landmarken, logische Überschriften.</li>
+<li>Vollständige Tastaturbedienung mit gut sichtbarem Fokus (3 px) und Mindestgröße von 44 × 44 px für Bedienelemente.</li>
+<li>Kontraste von mindestens 4,5:1 für Text und 3:1 für Bedienelemente, helles und dunkles Design.</li>
+<li>Textalternativen für Grafiken, Pausierfunktion für Animationen, Hörmarke nur auf Klick.</li>
+<li>Beschriftete Formularfelder mit Autofill-Attributen und textlichen Fehlermeldungen.</li>
+<li>Reduzierte Bewegung wird berücksichtigt (prefers-reduced-motion).</li>
+</ul>
+<h2>Bekannte Einschränkungen</h2>
+<ul><li>Die Schriftart wird von einem externen Server geladen. Fällt er aus, wird eine Ersatzschrift verwendet.</li></ul>
+<h2>Feedback und Kontakt</h2>
+<p>Barrieren melden Sie bitte an <a href="mailto:barrierefrei@zeitfaden.example">barrierefrei@zeitfaden.example</a> oder über das <a href="#kontakt">Kontaktformular</a>. Wir antworten innerhalb von 14 Tagen. Bleibt die Antwort unbefriedigend, können Sie sich an die Schlichtungsstelle des Sozialministeriumservice wenden.</p>
+</section>
+
+<section id="medien" data-view data-title="Medien und Lizenzen" hidden>
+<h1>Medien, Urheberrecht und Lizenzen</h1>
+<p>Alle verwendeten Medien sind selbst erstellt oder frei lizenziert. Es werden keine Fremdbilder oder Fremdmusik genutzt.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Medium</th><th scope="col">Art</th><th scope="col">Urheber</th><th scope="col">Lizenz und Verwertung</th></tr></thead><tbody>
+<tr><th scope="row">Logo und Symbol (SVG)</th><td>Grafik</td><td>Faden &amp; Takt Software GmbH</td><td>© 2026, alle Rechte vorbehalten. Eigenes Werk.</td></tr>
+<tr><th scope="row">Heldenanimation Uhr und Faden</th><td>Animation (SVG/CSS)</td><td>Faden &amp; Takt Software GmbH</td><td>© 2026. Eigenes Werk, im Code erzeugt.</td></tr>
+<tr><th scope="row">Hörmarke</th><td>Sound</td><td>Faden &amp; Takt Software GmbH</td><td>© 2026. Im Browser per Web Audio API aus Sinustönen erzeugt, kein Sample.</td></tr>
+<tr><th scope="row">Atkinson Hyperlegible</th><td>Schriftart</td><td>Braille Institute of America</td><td>SIL Open Font License 1.1, kommerzielle Nutzung und Einbindung erlaubt. Abruf über Google Fonts; dabei kann die IP-Adresse an den Anbieter übermittelt werden.</td></tr>
+<tr><th scope="row">Texte</th><td>Text</td><td>Faden &amp; Takt Software GmbH</td><td>© 2026. Eigene Texte, ohne Übernahme fremder Quellen.</td></tr>
+</tbody></table></div>
+<p class="hint">Neue Fremdmedien (zum Beispiel aus Wikimedia Commons) werden hier mit Urheber, Quelle, Lizenz, Link und Änderungsvermerk ergänzt, bevor sie eingebunden werden.</p>
+</section>
+
+<section id="kontakt" data-view data-title="Kontakt" hidden>
+<h1>Kontakt</h1>
+<p>Faden &amp; Takt Software GmbH, Beispielgasse 12/3, 1040 Wien. E-Mail: <a href="mailto:office@zeitfaden.example">office@zeitfaden.example</a>. Telefon: +43 1 000 0000. Erreichbar Montag bis Freitag, 9 bis 17 Uhr.</p>
+<form id="cform" novalidate>
+<p class="hint">Felder mit * sind Pflichtfelder.</p>
+<label for="n">Name *</label><input type="text" id="n" name="name" autocomplete="name" required aria-describedby="en">
+<span id="en" class="err"></span>
+<label for="m">E-Mail-Adresse *</label><input type="email" id="m" name="email" autocomplete="email" required aria-describedby="em">
+<span id="em" class="err"></span>
+<label for="t">Nachricht *</label><textarea id="t" name="msg" rows="5" required aria-describedby="et"></textarea>
+<span id="et" class="err"></span>
+<p class="hint">Wir verwenden Ihre Angaben ausschließlich zur Bearbeitung Ihrer Anfrage. Weitere Informationen finden Sie in unserer <a href="#datenschutz">Datenschutzerklärung</a>. Das Formular ist in diesem Studienprojekt simuliert; es werden keine Daten übertragen.</p>
+<p><button class="btn" type="submit">Nachricht senden</button></p>
+<p id="fmsg" role="status"></p>
+</form>
+</section>
+
+<section id="impressum" data-view data-title="Impressum" hidden>
+<h1>Impressum</h1>
+<p>Informationen nach § 5 ECG, § 14 UGB, § 63 GewO und Offenlegung nach §§ 24, 25 Mediengesetz.</p>
+<dl>
+<dt><strong>Medieninhaber und Diensteanbieter</strong></dt><dd>Faden &amp; Takt Software GmbH</dd>
+<dt><strong>Sitz und Anschrift</strong></dt><dd>Beispielgasse 12/3, 1040 Wien, Österreich</dd>
+<dt><strong>Unternehmensgegenstand</strong></dt><dd>Entwicklung und Vertrieb von Software</dd>
+<dt><strong>Geschäftsführung und Gesellschafter</strong></dt><dd>Mag. Max Mustermann (Geschäftsführer, 100 % der Anteile)</dd>
+<dt><strong>Firmenbuch</strong></dt><dd>FN 000000 a, Handelsgericht Wien</dd>
+<dt><strong>UID-Nummer</strong></dt><dd>ATU00000000</dd>
+<dt><strong>Kontakt</strong></dt><dd>+43 1 000 0000, <a href="mailto:office@zeitfaden.example">office@zeitfaden.example</a></dd>
+<dt><strong>Kammer und Gewerbe</strong></dt><dd>Mitglied der Wirtschaftskammer Wien, Fachgruppe Unternehmensberatung, Buchhaltung und Informationstechnologie. Gewerbeordnung: <a href="https://www.ris.bka.gv.at">www.ris.bka.gv.at</a>. Aufsichtsbehörde: Magistratisches Bezirksamt Wien.</dd>
+<dt><strong>Grundlegende Richtung (§ 25 MedienG)</strong></dt><dd>Information über Produkte und Leistungen des Unternehmens.</dd>
+</dl>
+</section>
+</main>
+
+<footer class="site"><div class="wrap">
+<p>© 2026 Faden &amp; Takt Software GmbH (fiktives Unternehmen, Übungsprojekt)</p>
+<nav aria-label="Rechtliches"><ul>
+<li><a href="#impressum">Impressum</a></li><li><a href="#datenschutz">Datenschutz</a></li><li><a href="#lizenz">Lizenz</a></li><li><a href="#barrierefreiheit">Barrierefreiheit</a></li><li><a href="#medien">Medien und Lizenzen</a></li><li><a href="#kontakt">Kontakt</a></li>
+</ul></nav>
+</div></footer>
+
+<div id="cookies" role="region" aria-labelledby="ck" aria-describedby="ckdesc">
+<h2 id="ck" style="margin:0 0 .25rem;font-size:1.25rem">Datenschutzeinstellungen</h2>
+<p id="ckdesc" style="margin:.25rem 0">Wir speichern Ihre Auswahl für 6 Monate im lokalen Browserspeicher, damit dieser Hinweis nicht bei jedem Besuch erneut erscheint. In dieser Demo werden keine Analyse-Cookies gesetzt und keine Nutzungsdaten an Matomo übertragen. Weitere Informationen: <a href="#datenschutz">Datenschutzerklärung</a>.</p>
+<div id="cookiePreferences" hidden>
+<p><label for="analyticsConsent"><input type="checkbox" id="analyticsConsent"> Ich willige in die Verwendung von Analyse-Technologien (z. B. Matomo) ein.</label></p>
+<p class="hint">Die Analysefunktion ist in dieser Demo nicht technisch eingebunden. Ihre Auswahl wird nur als Beispiel gespeichert; es werden keine Analysedaten erhoben.</p>
+<button class="btn alt" type="button" id="saveCookieSettings">Auswahl speichern</button>
+</div>
+<button class="btn" type="button" data-ck="all">Alle akzeptieren</button>
+<button class="btn alt" type="button" data-ck="necessary">Nur notwendige</button>
+<button class="btn alt" type="button" id="cookieSettings">Einstellungen</button>
+<span id="ckmsg" role="status" class="hint"></span>
+</div>
+
+<script>
+(function(){
+var views=[].slice.call(document.querySelectorAll('[data-view]')),links=document.querySelectorAll('nav a'),first=true;
+function route(){
+ var id=location.hash.slice(1);
+ if(!views.some(function(v){return v.id===id})) id='start';
+ views.forEach(function(v){v.hidden=v.id!==id});
+ var v=document.getElementById(id);
+ links.forEach(function(a){if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.title=v.dataset.title+' – Zeitfaden';
+ window.scrollTo(0,0);
+ if(!first){var h=v.querySelector('h1');h.tabIndex=-1;h.focus();}
+ first=false;
+}
+window.addEventListener('hashchange',route);route();
+document.getElementById('skip').addEventListener('click',function(e){e.preventDefault();document.getElementById('inhalt').focus();});
+
+var tb=document.getElementById('theme'),root=document.documentElement;
+tb.addEventListener('click',function(){var dark=tb.getAttribute('aria-pressed')!=='true';tb.setAttribute('aria-pressed',dark);root.dataset.theme=dark?'dark':'light';tb.textContent=dark?'Helles Design':'Dunkles Design';});
+
+var ab=document.getElementById('anim'),hero=document.querySelector('.hero svg');
+ab.addEventListener('click',function(){var p=ab.getAttribute('aria-pressed')!=='true';ab.setAttribute('aria-pressed',p);hero.classList.toggle('paused',p);ab.textContent=p?'Animation fortsetzen':'Animation pausieren';});
+
+var cart=[],cd=document.getElementById('cart'),co=document.getElementById('checkout'),om=document.getElementById('orderMsg');
+function render(){
+ if(!cart.length){cd.innerHTML='<p>Der Warenkorb ist leer.</p>';co.disabled=true;return;}
+ var t=0,h='<ul>';
+ cart.forEach(function(c,i){t+=c.p;h+='<li>'+c.n+' – '+c.p+' € pro Nutzer und Monat <button class="btn alt" type="button" data-rm="'+i+'" aria-label="'+c.n+' entfernen">Entfernen</button></li>';});
+ cd.innerHTML=h+'</ul><p><strong>Summe: '+t+' € pro Monat (inkl. 20 % USt.)</strong></p>';co.disabled=false;
+}
+document.addEventListener('click',function(e){
+ var a=e.target.closest('[data-add]'),r=e.target.closest('[data-rm]');
+ if(a){var s=a.dataset.add.split('|');cart.push({n:s[0],p:+s[1]});om.textContent='';render();}
+ if(r){cart.splice(+r.dataset.rm,1);render();}
+});
+co.addEventListener('click',function(){cart=[];render();om.textContent='Demo: Ihre Bestellung wurde nicht abgeschickt, es wurden keine Daten übertragen.';});
+
+var f=document.getElementById('cform');
+f.addEventListener('submit',function(e){
+ e.preventDefault();var ok=true,first=null;
+ function chk(id,eid,bad,msg){var el=document.getElementById(id),er=document.getElementById(eid);if(bad(el)){er.textContent=msg;el.setAttribute('aria-invalid','true');ok=false;if(!first)first=el;}else{er.textContent='';el.removeAttribute('aria-invalid');}}
+ chk('n','en',function(x){return !x.value.trim()},'Bitte geben Sie Ihren Namen ein.');
+ chk('m','em',function(x){return !/^\S+@\S+\.\S+$/.test(x.value)},'Bitte geben Sie eine gültige E-Mail-Adresse ein, zum Beispiel name@beispiel.at.');
+ chk('t','et',function(x){return !x.value.trim()},'Bitte geben Sie eine Nachricht ein.');
+ var m=document.getElementById('fmsg');
+ if(!ok){m.textContent='Das Formular enthält Fehler. Bitte korrigieren Sie die markierten Felder.';first.focus();}
+ else{m.textContent='Danke, Ihre Nachricht wurde (als Demo) entgegengenommen. Es wurden keine Daten übertragen.';f.reset();}
+});
+
+var ck=document.getElementById('cookies');
+var consentKey='zeitfaden_consent';
+var consentExpiry=180*24*60*60*1000;
+var prefs=document.getElementById('cookiePreferences');
+function readConsent(){
+ try{
+  var saved=JSON.parse(localStorage.getItem(consentKey)||'null');
+  if(saved && saved.choice && saved.savedAt && Date.now()-saved.savedAt<consentExpiry)return saved;
+  if(saved)localStorage.removeItem(consentKey);
+ }catch(e){}
+ return null;
+}
+function saveConsent(choice){
+ var record={choice:choice,savedAt:Date.now(),expiresAt:Date.now()+consentExpiry};
+ try{localStorage.setItem(consentKey,JSON.stringify(record));}catch(e){}
+ document.getElementById('ckmsg').textContent='Ihre Auswahl wurde für 6 Monate in diesem Browser gespeichert.';
+ ck.hidden=true;
+}
+if(readConsent())ck.hidden=true;
+ck.addEventListener('click',function(e){
+ var b=e.target.closest('[data-ck]');
+ if(b){saveConsent(b.dataset.ck);return;}
+});
+document.getElementById('cookieSettings').addEventListener('click',function(){
+ prefs.hidden=!prefs.hidden;
+ if(!prefs.hidden){var current=readConsent();document.getElementById('analyticsConsent').checked=!!(current&&current.choice==='all');}
+ document.getElementById('ckmsg').textContent=prefs.hidden?'':'Sie können Ihre Auswahl festlegen. Die Analyse bleibt in dieser Demo technisch deaktiviert.';
+});
+document.getElementById('saveCookieSettings').addEventListener('click',function(){
+ saveConsent(document.getElementById('analyticsConsent').checked?'all':'necessary');
+});
+document.getElementById('reopen').addEventListener('click',function(){
+ ck.hidden=false;
+ prefs.hidden=true;
+ ck.querySelector('button').focus();
+});
+
+document.getElementById('jingle').addEventListener('click',function(){
+ try{var C=new (window.AudioContext||window.webkitAudioContext)(),t=C.currentTime;
+ [523.25,659.25,783.99,1046.5].forEach(function(fr,i){var o=C.createOscillator(),g=C.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t+i*.3);g.gain.linearRampToValueAtTime(.2,t+i*.3+.03);g.gain.exponentialRampToValueAtTime(.001,t+i*.3+.3);o.connect(g).connect(C.destination);o.start(t+i*.3);o.stop(t+i*.3+.32);});}catch(x){}
+});
+})();
+</script>
+</body>
+</html>
